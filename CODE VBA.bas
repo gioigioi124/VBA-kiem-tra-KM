@@ -388,3 +388,139 @@ ErrHandler:
         End If
     End If
 End Sub
+
+'==================================================================================================
+
+Private Sub cmd_check_selection_Click()
+    Dim ws As Worksheet
+    Set ws = ActiveSheet
+    
+    Dim area As Range, rw As Range
+    Dim dict As Object
+    Set dict = CreateObject("Scripting.Dictionary")
+    
+    ' Thu thap cac dong doc nhat tu vung chon
+    If TypeName(Selection) <> "Range" Then
+        MsgBox "Vui lßng chän d÷ liÖu trªn b¶ng tÝnh."
+        Exit Sub
+    End If
+    
+    For Each area In Selection.Areas
+        For Each rw In area.Rows
+            If rw.row >= 5 Then
+                If Not dict.exists(rw.row) Then
+                    dict.Add rw.row, True
+                End If
+            End If
+        Next rw
+    Next area
+    
+    If dict.Count = 0 Then
+        MsgBox "Ch­a chän d÷ liÖu hoÆc d÷ liÖu kh«ng hîp lÖ."
+        Exit Sub
+    End If
+    
+    Const colMaHH = 4
+    Const colTenHH = 3
+    Const colSL = 6
+    Const colGia = 7
+    
+    Dim Quota_Vimatt As Long: Quota_Vimatt = 0
+    Dim Quota_Alias As Long: Quota_Alias = 0
+    Dim SL_SeeFly As Long: SL_SeeFly = 0
+    Dim KM_Vimatt_Free As Double: KM_Vimatt_Free = 0
+    Dim KM_Alias_Free As Double: KM_Alias_Free = 0
+    Dim KM_Vimatt_Charged As Double: KM_Vimatt_Charged = 0
+    Dim KM_Alias_Charged As Double: KM_Alias_Charged = 0
+    
+    Dim tMaHH As String, tTenHH As String, prefix As String
+    Dim vGia As Double, vSL As Double
+    Dim r As Variant
+    
+    ListBox1.Clear
+    ListBox1.ColumnCount = 1
+    ListBox1.ColumnWidths = "100 pt"
+    ListBox1.AddItem String(50, "=")
+    ListBox1.AddItem "  KI£M TRA TR£N VïNG §¢ CHäN (Gép tæng)"
+    ListBox1.AddItem String(50, "=")
+    ListBox1.AddItem "Sè dßng ®· chän: " & dict.Count
+    ListBox1.AddItem ""
+    
+    For Each r In dict.keys
+        tMaHH = CStr(ws.Cells(r, colMaHH).Value)
+        tTenHH = CStr(ws.Cells(r, colTenHH).Value)
+        vGia = val(CStr(ws.Cells(r, colGia).Value))
+        vSL = val(CStr(ws.Cells(r, colSL).Value))
+        
+        If tMaHH = "920206045065" Then
+            If vGia <= 1000 Then KM_Vimatt_Free = KM_Vimatt_Free + vSL Else KM_Vimatt_Charged = KM_Vimatt_Charged + vSL
+        End If
+        If tMaHH = "92020604506512" Then
+            If vGia <= 1000 Then KM_Alias_Free = KM_Alias_Free + vSL Else KM_Alias_Charged = KM_Alias_Charged + vSL
+        End If
+        
+        If vGia > 1000 Then
+            prefix = Left(tMaHH, 2)
+            If prefix = "91" Then
+                If InStr(1, tTenHH, "ST", vbTextCompare) > 0 Or InStr(1, tTenHH, "CT", vbTextCompare) > 0 Or _
+                   InStr(1, tTenHH, "TP", vbTextCompare) > 0 Or InStr(1, tTenHH, "TM", vbTextCompare) > 0 Or _
+                   InStr(1, tTenHH, "TMD", vbTextCompare) > 0 Or InStr(1, tTenHH, "PI", vbTextCompare) > 0 Or _
+                   InStr(1, tTenHH, "CI", vbTextCompare) > 0 Then
+                    Quota_Vimatt = Quota_Vimatt + vSL
+                ElseIf InStr(1, tTenHH, "SD", vbTextCompare) > 0 Or InStr(1, tTenHH, "TE", vbTextCompare) > 0 Or InStr(1, tTenHH, "TD", vbTextCompare) > 0 Then
+                    Quota_Alias = Quota_Alias + vSL
+                End If
+            ElseIf prefix >= "60" And prefix <= "67" Then
+                If InStr(1, tTenHH, "rex", vbTextCompare) = 0 Then
+                    If InStr(1, tTenHH, "See", vbTextCompare) > 0 Or InStr(1, tTenHH, "FLY", vbTextCompare) > 0 Then
+                        SL_SeeFly = SL_SeeFly + vSL
+                    Else
+                        Quota_Vimatt = Quota_Vimatt + vSL
+                    End If
+                End If
+            ElseIf prefix = "13" Or prefix = "68" Or prefix = "69" Or prefix = "77" Or prefix = "79" Or prefix = "80" Then
+                Quota_Vimatt = Quota_Vimatt + vSL
+            ElseIf prefix = "78" Then
+                If Left(tMaHH, 4) = "7800" Then
+                    Quota_Vimatt = Quota_Vimatt + vSL
+                End If
+            ElseIf prefix = "81" Then
+                If Left(tMaHH, 4) = "8175" Or Left(tMaHH, 4) = "8176" Or Left(tMaHH, 4) = "8138" Or Left(tMaHH, 4) = "8171" Then
+                    Quota_Vimatt = Quota_Vimatt + vSL
+                End If
+            End If
+        End If
+    Next r
+    
+    Quota_Vimatt = Quota_Vimatt + Int(SL_SeeFly / 2)
+    
+    Dim hasError As Boolean: hasError = False
+    
+    ListBox1.AddItem "=> Tæng quota VIMATT: " & Quota_Vimatt & " (KM ®îc nhËn: " & KM_Vimatt_Free & ")"
+    If Quota_Vimatt > KM_Vimatt_Free And KM_Vimatt_Charged > 0 Then
+        ListBox1.AddItem "   !!! Lçi: Cßn thiÕu " & (Quota_Vimatt - KM_Vimatt_Free) & " KM nh­ng l¹i bÞ tÝnh tiÒn " & KM_Vimatt_Charged & " c¸i."
+        hasError = True
+    End If
+    If Quota_Vimatt < KM_Vimatt_Free Then
+        ListBox1.AddItem "   !!! C¶nh b¸o: TÆng thõa " & (KM_Vimatt_Free - Quota_Vimatt) & " c¸i so víi quota."
+        hasError = True
+    End If
+    
+    ListBox1.AddItem ""
+    ListBox1.AddItem "=> Tæng quota ALIAS: " & Quota_Alias & " (KM ®îc nhËn: " & KM_Alias_Free & ")"
+    If Quota_Alias > KM_Alias_Free And KM_Alias_Charged > 0 Then
+        ListBox1.AddItem "   !!! Lçi: Cßn thiÕu " & (Quota_Alias - KM_Alias_Free) & " KM nh­ng l¹i bÞ tÝnh tiÒn " & KM_Alias_Charged & " c¸i."
+        hasError = True
+    End If
+    If Quota_Alias < KM_Alias_Free Then
+        ListBox1.AddItem "   !!! C¶nh b¸o: TÆng thõa " & (KM_Alias_Free - Quota_Alias) & " c¸i so víi quota."
+        hasError = True
+    End If
+    
+    If Not hasError Then
+        ListBox1.AddItem ""
+        ListBox1.AddItem "   => Khíp chÝnh x¸c! Kh«ng cã lçi tÝnh tiÒn."
+    End If
+    
+    ListBox1.AddItem String(50, "=")
+End Sub
