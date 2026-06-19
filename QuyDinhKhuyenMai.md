@@ -5,8 +5,8 @@ Dựa trên báo cáo bán hàng, dưới đây là các đầu mã được ph�
 
 - **Nhóm Đệm Bông (Bao gồm cả Đệm Mix):** `60`, `61`, `65`, `66`, `67` (Lưu ý: Đệm chứa chữ "rex" sẽ KHÔNG được KM)
 - **Nhóm Đệm Bông Mút:** `68`, `69`
-- **Nhóm Đệm Foam (Mút):** `13`, `77`, `78`, `79`
-- **Nhóm Đệm Lò Xo:** `80`, `81` (Riêng mã 81 chỉ KM nếu bắt đầu bằng 8176, 8138, 8171)
+- **Nhóm Đệm Foam (Mút):** `13`, `77`, `78`, `79` (Riêng mã 78 chỉ KM nếu bắt đầu bằng 7800)
+- **Nhóm Đệm Lò Xo:** `80`, `81` (Riêng mã 81 chỉ KM nếu bắt đầu bằng 8175, 8176, 8138, 8171)
 - **Nhóm Ga Bộ:** `91`
 
 ## 2. Bảng Quy Định Tặng Quà

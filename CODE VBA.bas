@@ -100,8 +100,12 @@ Private Sub UserForm_Initialize()
                                     Quota_Vimatt = Quota_Vimatt + val(BaoCao(j, colSL)) 'tong dem bong khac mua de tinh KM
                                 End If
                             End If
-                        ElseIf prefix = "13" Or prefix = "68" Or prefix = "69" Or prefix = "77" Or prefix = "78" Or prefix = "79" Or prefix = "80" Then
+                        ElseIf prefix = "13" Or prefix = "68" Or prefix = "69" Or prefix = "77" Or prefix = "79" Or prefix = "80" Then
                             Quota_Vimatt = Quota_Vimatt + val(BaoCao(j, colSL)) 'tong tat ca cac loai dem khac mua de tinh KM
+                        ElseIf prefix = "78" Then
+                            If Left(tMaHH, 4) = "7800" Then
+                                Quota_Vimatt = Quota_Vimatt + val(BaoCao(j, colSL))
+                            End If
                         ElseIf prefix = "81" Then
                             If Left(tMaHH, 4) = "8175" Or Left(tMaHH, 4) = "8176" Or Left(tMaHH, 4) = "8138" Or Left(tMaHH, 4) = "8171" Then
                                 Quota_Vimatt = Quota_Vimatt + val(BaoCao(j, colSL))
@@ -139,8 +143,10 @@ Private Sub UserForm_Initialize()
                         End If
                     ElseIf prefix >= "60" And prefix <= "67" Then
                         If InStr(1, tTenHH, "rex", vbTextCompare) = 0 Then isMatch = True
-                    ElseIf prefix = "13" Or prefix = "68" Or prefix = "69" Or prefix = "77" Or prefix = "78" Or prefix = "79" Or prefix = "80" Then
+                    ElseIf prefix = "13" Or prefix = "68" Or prefix = "69" Or prefix = "77" Or prefix = "79" Or prefix = "80" Then
                         isMatch = True
+                    ElseIf prefix = "78" Then
+                        If Left(tMaHH, 4) = "7800" Then isMatch = True
                     ElseIf prefix = "81" Then
                         If Left(tMaHH, 4) = "8175" Or Left(tMaHH, 4) = "8176" Or Left(tMaHH, 4) = "8138" Or Left(tMaHH, 4) = "8171" Then isMatch = True
                     End If
@@ -167,7 +173,7 @@ Private Sub UserForm_Initialize()
             If errVimatt = "" And errAlias = "" Then
                 ListBox1.AddItem "   =>                                                                                                                                              ChÝnh x¸c"
             Else
-                ListBox1.AddItem "   =>                                                                                         Kh«ng chÝnh x¸c" & errVimatt & errAlias
+                ListBox1.AddItem "   => " & String(40, "#") & "Kh«ng chÝnh x¸c" & errVimatt & errAlias & String(40, "#")
             End If
             
             ListBox1.AddItem String(80, "-")
@@ -278,10 +284,14 @@ Private Sub cmd_check_Click()
                                     Quota_Vimatt = Quota_Vimatt + val(BaoCao(j, colSL))
                                 End If
                             End If
-                        ElseIf prefix = "13" Or prefix = "68" Or prefix = "69" Or prefix = "77" Or prefix = "78" Or prefix = "79" Or prefix = "80" Then
+                        ElseIf prefix = "13" Or prefix = "68" Or prefix = "69" Or prefix = "77" Or prefix = "79" Or prefix = "80" Then
                             Quota_Vimatt = Quota_Vimatt + val(BaoCao(j, colSL))
+                        ElseIf prefix = "78" Then
+                            If Left(tMaHH, 4) = "7800" Then
+                                Quota_Vimatt = Quota_Vimatt + val(BaoCao(j, colSL))
+                            End If
                         ElseIf prefix = "81" Then
-                            If Left(tMaHH, 4) = "8176" Or Left(tMaHH, 4) = "8138" Or Left(tMaHH, 4) = "8171" Then
+                            If Left(tMaHH, 4) = "8175" Or Left(tMaHH, 4) = "8176" Or Left(tMaHH, 4) = "8138" Or Left(tMaHH, 4) = "8171" Then
                                 Quota_Vimatt = Quota_Vimatt + val(BaoCao(j, colSL))
                             End If
                         End If

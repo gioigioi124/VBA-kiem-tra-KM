@@ -1,330 +1,53 @@
 Option Explicit
 
-Private Sub cmd_reset_Click()
-    UserForm_Initialize
-End Sub
-
 Private Sub cmd_thoat_Click()
-    Unload Me
+frm_chi_tiet_hd.Hide
 End Sub
 
-Private Sub UserForm_Initialize()
-    Dim ws As Worksheet
-    Dim lastRow As Long
-    Dim BaoCao As Variant
-    Dim i As Long, j As Long
-    Dim pDate As Variant, pMaKH As String, pTenKH As String
-    Dim tMaHH As String, tTenHH As String
-    Dim foundItems As Boolean
+Private Sub UserForm_Activate()
+    Dim i As Long, lr As Long, a As Long
+    Dim data As Variant, data_kq() As Variant
+    Dim valNgay As Variant, valSoHD As Variant, valMaKH As Variant
     
-    ' 1. Khoi tao Sheet va vung du lieu
-    Set ws = ActiveSheet
-    lastRow = ws.Range("A5").End(xlDown).row
-    If lastRow < 5 Then Exit Sub
+    'lay gia tri so sanh
+    With Sheet1
+        valNgay = .Range("A" & Selection.row).Value
+        valSoHD = .Range("B" & Selection.row).Value
+        valMaKH = .Range("J" & Selection.row).Value
+    End With
 
-    BaoCao = ws.Range("A5:K" & lastRow).Value
-    
-    ListBox1.Clear
-    ListBox1.ColumnCount = 1
-    
-    Const colNgay = 1
-    Const colHD = 2
-    Const colMaHH = 4
-    Const colTenHH = 3
-    Const colSL = 6
-    Const colGia = 7
-    Const colMaKH = 10
-    Const colTenKH = 11
-    
-    Dim maKM As String
-    Dim processedOrders As String: processedOrders = "|"
-    Dim isMatch As Boolean
-    Dim prefix As String
-    
-    ' 2. Duyet mang tim don hang co Khuyen Mai
-    For i = 1 To UBound(BaoCao, 1)
-        maKM = CStr(BaoCao(i, colMaHH))
-        ' Dieu kien: La hang KM (VIMATT hoac ALIAS) co gia <= 1000
-        If (maKM = "920206045065" Or maKM = "92020604506512") And val(BaoCao(i, colGia)) <= 1000 Then
-            pDate = BaoCao(i, colNgay)
-            'kiem tra ngay KM nam trong khoang thoi gian quy dinh
-            If Not IsDate(pDate) Then GoTo SkipRow1
-            If CDate(pDate) < DateSerial(2026, 6, 15) Or CDate(pDate) > DateSerial(2026, 7, 31) Then GoTo SkipRow1
-
-            'lay thong tin khac
-            pMaKH = CStr(BaoCao(i, colMaKH))
-            pTenKH = CStr(BaoCao(i, colTenKH))
-
-            'tao ma don hang (processedOrders, Ngay_HD_MaKH, dung de tinh tong don hang)
-            Dim pHD As String
-            pHD = CStr(BaoCao(i, colHD))
-            Dim orderKey As String
-            orderKey = pDate & "_" & pMaKH & "_" & pHD
-            If InStr(1, processedOrders, "|" & orderKey & "|") > 0 Then GoTo SkipRow1
-            processedOrders = processedOrders & orderKey & "|"
-            
-            Dim Quota_Vimatt As Long: Quota_Vimatt = 0
-            Dim Quota_Alias As Long: Quota_Alias = 0
-            Dim SL_SeeFly As Long: SL_SeeFly = 0
-            Dim KM_Vimatt As Double: KM_Vimatt = 0
-            Dim KM_Alias As Double: KM_Alias = 0
-            
-            ' Tinh tong khuyen mai va quota trong don hang
-            For j = 1 To UBound(BaoCao, 1)
-                If BaoCao(j, colNgay) = pDate And CStr(BaoCao(j, colMaKH)) = pMaKH And CStr(BaoCao(j, colHD)) = pHD Then
-                    tMaHH = CStr(BaoCao(j, colMaHH))
-                    tTenHH = CStr(BaoCao(j, colTenHH))
-                    
-                    ' Tinh hang KM mien phi
-                    If val(BaoCao(j, colGia)) <= 1000 Then
-                        If tMaHH = "920206045065" Then KM_Vimatt = KM_Vimatt + val(BaoCao(j, colSL))
-                        If tMaHH = "92020604506512" Then KM_Alias = KM_Alias + val(BaoCao(j, colSL))
-                    Else
-                        ' Hang mua tinh tien, kiem tra quota
-                        prefix = Left(tMaHH, 2)
-                        
-                        If prefix = "91" Then
-                            If InStr(1, tTenHH, "ST", vbTextCompare) > 0 Or InStr(1, tTenHH, "CT", vbTextCompare) > 0 Or _
-                               InStr(1, tTenHH, "TP", vbTextCompare) > 0 Or InStr(1, tTenHH, "TM", vbTextCompare) > 0 Or _
-                               InStr(1, tTenHH, "TMD", vbTextCompare) > 0 Or InStr(1, tTenHH, "PI", vbTextCompare) > 0 Or _
-                               InStr(1, tTenHH, "CI", vbTextCompare) > 0 Then
-                                Quota_Vimatt = Quota_Vimatt + val(BaoCao(j, colSL)) 'tong ga bo KM ruot goi vimatt
-                            ElseIf InStr(1, tTenHH, "SD", vbTextCompare) > 0 Or InStr(1, tTenHH, "TE", vbTextCompare) > 0 Or InStr(1, tTenHH, "TD", vbTextCompare) > 0 Then
-                                Quota_Alias = Quota_Alias + val(BaoCao(j, colSL)) 'tong ga bo KM ruot goi alias
-                            End If
-                        ElseIf prefix >= "60" And prefix <= "67" Then
-                            If InStr(1, tTenHH, "rex", vbTextCompare) = 0 Then
-                                If InStr(1, tTenHH, "See", vbTextCompare) > 0 Or InStr(1, tTenHH, "FLY", vbTextCompare) > 0 Then
-                                    SL_SeeFly = SL_SeeFly + val(BaoCao(j, colSL)) 'tong dem bong see, fly mua de tinh KM
-                                Else
-                                    Quota_Vimatt = Quota_Vimatt + val(BaoCao(j, colSL)) 'tong dem bong khac mua de tinh KM
-                                End If
-                            End If
-                        ElseIf prefix = "13" Or prefix = "68" Or prefix = "69" Or prefix = "77" Or prefix = "78" Or prefix = "79" Or prefix = "80" Then
-                            Quota_Vimatt = Quota_Vimatt + val(BaoCao(j, colSL)) 'tong tat ca cac loai dem khac mua de tinh KM
-                        ElseIf prefix = "81" Then
-                            If Left(tMaHH, 4) = "8175" Or Left(tMaHH, 4) = "8176" Or Left(tMaHH, 4) = "8138" Or Left(tMaHH, 4) = "8171" Then
-                                Quota_Vimatt = Quota_Vimatt + val(BaoCao(j, colSL))
-                            End If
-                        End If
-                    End If
-                End If
-            Next j
-            
-            ' Cong them quota tu đệm See va FLY (Mua 2 tang 1)
-            Quota_Vimatt = Quota_Vimatt + Int(SL_SeeFly / 2)
-            
-            ' In ra thong tin
-            ListBox1.AddItem "=> Ngµy: " & Format(pDate, "dd/MM/yyyy") & " | H§: " & pHD & " | KH: " & pTenKH
-            If KM_Vimatt > 0 Then ListBox1.AddItem "                      KM: " & KM_Vimatt & " ruét gèi VIMATT"
-            If KM_Alias > 0 Then ListBox1.AddItem "                      KM: " & KM_Alias & " ruét gèi ALIAS"
-            
-            foundItems = False
-            
-            ' Liet ke cac mat hang da mua
-            For j = 1 To UBound(BaoCao, 1)
-                If BaoCao(j, colNgay) = pDate And CStr(BaoCao(j, colMaKH)) = pMaKH And CStr(BaoCao(j, colHD)) = pHD And val(BaoCao(j, colGia)) > 1000 Then
-                    tMaHH = CStr(BaoCao(j, colMaHH))
-                    tTenHH = CStr(BaoCao(j, colTenHH))
-                    isMatch = False
-                    prefix = Left(tMaHH, 2)
-                    
-                    If prefix = "91" Then
-                        If InStr(1, tTenHH, "ST", vbTextCompare) > 0 Or InStr(1, tTenHH, "CT", vbTextCompare) > 0 Or _
-                           InStr(1, tTenHH, "TP", vbTextCompare) > 0 Or InStr(1, tTenHH, "TM", vbTextCompare) > 0 Or _
-                           InStr(1, tTenHH, "TMD", vbTextCompare) > 0 Or InStr(1, tTenHH, "PI", vbTextCompare) > 0 Or _
-                           InStr(1, tTenHH, "CI", vbTextCompare) > 0 Or _
-                           InStr(1, tTenHH, "SD", vbTextCompare) > 0 Or InStr(1, tTenHH, "TE", vbTextCompare) > 0 Or InStr(1, tTenHH, "TD", vbTextCompare) > 0 Then
-                            isMatch = True
-                        End If
-                    ElseIf prefix >= "60" And prefix <= "67" Then
-                        If InStr(1, tTenHH, "rex", vbTextCompare) = 0 Then isMatch = True
-                    ElseIf prefix = "13" Or prefix = "68" Or prefix = "69" Or prefix = "77" Or prefix = "78" Or prefix = "79" Or prefix = "80" Then
-                        isMatch = True
-                    ElseIf prefix = "81" Then
-                        If Left(tMaHH, 4) = "8175" Or Left(tMaHH, 4) = "8176" Or Left(tMaHH, 4) = "8138" Or Left(tMaHH, 4) = "8171" Then isMatch = True
-                    End If
-                    
-                    If isMatch Then
-                        foundItems = True
-                        ListBox1.AddItem "     + §· mua: " & tMaHH & " - " & tTenHH & " | SL: " & BaoCao(j, colSL)
-                    End If
-                End If
-            Next j
-            
-            If Not foundItems Then
-                ListBox1.AddItem "      + (Kh«ng t×m thÊy s¶n phÈm khíp ®iÒu kiÖn)"
-            End If
-            
-            ' Kiem tra logic tang qua
-            Dim errVimatt As String, errAlias As String
-            errVimatt = ""
-            errAlias = ""
-            
-            If KM_Vimatt > Quota_Vimatt Then errVimatt = " (Sai VIMATT: Cã " & Quota_Vimatt & " quota nh­ng KM " & KM_Vimatt & ")"
-            If KM_Alias > Quota_Alias Then errAlias = " (Sai ALIAS: Cã " & Quota_Alias & " quota nh­ng KM " & KM_Alias & ")"
-            
-            If errVimatt = "" And errAlias = "" Then
-                ListBox1.AddItem "   =>                                                                                                                                              ChÝnh x¸c"
-            Else
-                ListBox1.AddItem "   =>                                                                                         Kh«ng chÝnh x¸c" & errVimatt & errAlias
-            End If
-            
-            ListBox1.AddItem String(80, "-")
-SkipRow1:
+   'gan du lieu
+    lr = Sheet2.Cells(Sheet2.Rows.count, "A").End(xlUp).row
+    data = Sheet2.Range("A1:J" & lr).Value
+    ' Duyet qua mang
+    ReDim data_kq(1 To 50, 1 To 8)
+    a = 1
+            data_kq(a, 1) = "Ngµy"
+            data_kq(a, 2) = "Sè H§"
+            data_kq(a, 3) = "Néi dung"
+            data_kq(a, 6) = "SL"
+            data_kq(a, 7) = "§¬n gi¸"
+            data_kq(a, 8) = "Thµnh tiÒn"
+    For i = 1 To lr
+        If data(i, 1) = valNgay And data(i, 2) = valSoHD And data(i, 10) = valMaKH Then
+            a = a + 1
+            data_kq(a, 1) = Format(data(i, 1), "dd/mm/yyyy")
+            data_kq(a, 2) = data(i, 2)
+            data_kq(a, 3) = data(i, 3)
+            data_kq(a, 4) = data(i, 4)
+            data_kq(a, 5) = data(i, 5)
+            data_kq(a, 6) = Format(data(i, 6), "#,##")
+            data_kq(a, 7) = Format(data(i, 7), "#,##")
+            data_kq(a, 8) = Format(data(i, 8), "#,##")
         End If
     Next i
-    
-    If ListBox1.ListCount = 0 Then
-        ListBox1.AddItem "=> Kh«ng t×m thÊy d÷ liÖu khuyÕn m¹i nµo trong kho¶ng thêi gian nµy."
-    End If
-End Sub
 
-'==================================================================================================
-
-Private Sub cmd_check_Click()
-    Dim ws As Worksheet
-    Dim BaoCao As Variant
-    Dim lastRow As Long
-    Dim i As Long, j As Long
-    Dim pMaKH As String, pTenKH As String
-    Dim maKM As String, pDate As Variant
-    Dim countLoi As Long
-    
-    Set ws = ActiveSheet
-    lastRow = ws.Range("A5").End(xlDown).row
-    If lastRow < 5 Then Exit Sub
-    
-    BaoCao = ws.Range("A5:K" & lastRow).Value
-    
-    ListBox1.Clear
-    ListBox1.ColumnCount = 1
-    ListBox1.ColumnWidths = "100 pt"
-    
-    Const colNgay = 1
-    Const colHD = 2
-    Const colMaHH = 4
-    Const colTenHH = 3
-    Const colSL = 6
-    Const colGia = 7
-    Const colMaKH = 10
-    Const colTenKH = 11
-    
-    ListBox1.AddItem String(50, "=")
-    ListBox1.AddItem "  B¸o c¸o khuyÕn m·i bÞ tÝnh tiÒn"
-    ListBox1.AddItem String(50, "=")
-    ListBox1.AddItem ""
-    
-    countLoi = 0
-    Dim processedOrders As String: processedOrders = "|"
-    Dim prefix As String, tMaHH As String, tTenHH As String
-    
-    For i = 1 To UBound(BaoCao, 1)
-        maKM = CStr(BaoCao(i, colMaHH))
-        
-        ' Kiem tra neu Hang KM bi tinh tien > 1000
-        If (maKM = "920206045065" Or maKM = "92020604506512") And val(BaoCao(i, colGia)) > 1000 Then
-            pDate = BaoCao(i, colNgay)
-            
-            If Not IsDate(pDate) Then GoTo SkipRow2
-            If CDate(pDate) < DateSerial(2026, 6, 15) Or CDate(pDate) > DateSerial(2026, 7, 31) Then GoTo SkipRow2
-            
-            pMaKH = CStr(BaoCao(i, colMaKH))
-            pTenKH = CStr(BaoCao(i, colTenKH))
-            Dim pHD As String
-            pHD = CStr(BaoCao(i, colHD))
-            
-            Dim orderKey As String
-            orderKey = pDate & "_" & pMaKH & "_" & pHD & "_" & maKM
-            If InStr(1, processedOrders, "|" & orderKey & "|") > 0 Then GoTo SkipRow2
-            processedOrders = processedOrders & orderKey & "|"
-            
-            Dim Quota_Vimatt As Long: Quota_Vimatt = 0
-            Dim Quota_Alias As Long: Quota_Alias = 0
-            Dim SL_SeeFly As Long: SL_SeeFly = 0
-            Dim KM_Vimatt_Free As Double: KM_Vimatt_Free = 0
-            Dim KM_Alias_Free As Double: KM_Alias_Free = 0
-            Dim KM_Vimatt_Charged As Double: KM_Vimatt_Charged = 0
-            Dim KM_Alias_Charged As Double: KM_Alias_Charged = 0
-            
-            For j = 1 To UBound(BaoCao, 1)
-                If BaoCao(j, colNgay) = pDate And CStr(BaoCao(j, colMaKH)) = pMaKH And CStr(BaoCao(j, colHD)) = pHD Then
-                    tMaHH = CStr(BaoCao(j, colMaHH))
-                    tTenHH = CStr(BaoCao(j, colTenHH))
-                    
-                    If tMaHH = "920206045065" Then
-                        If val(BaoCao(j, colGia)) <= 1000 Then KM_Vimatt_Free = KM_Vimatt_Free + val(BaoCao(j, colSL)) Else KM_Vimatt_Charged = KM_Vimatt_Charged + val(BaoCao(j, colSL))
-                    End If
-                    If tMaHH = "92020604506512" Then
-                        If val(BaoCao(j, colGia)) <= 1000 Then KM_Alias_Free = KM_Alias_Free + val(BaoCao(j, colSL)) Else KM_Alias_Charged = KM_Alias_Charged + val(BaoCao(j, colSL))
-                    End If
-                    
-                    If val(BaoCao(j, colGia)) > 1000 Then
-                        prefix = Left(tMaHH, 2)
-                        If prefix = "91" Then
-                            If InStr(1, tTenHH, "ST", vbTextCompare) > 0 Or InStr(1, tTenHH, "CT", vbTextCompare) > 0 Or _
-                               InStr(1, tTenHH, "TP", vbTextCompare) > 0 Or InStr(1, tTenHH, "TM", vbTextCompare) > 0 Or _
-                               InStr(1, tTenHH, "TMD", vbTextCompare) > 0 Or InStr(1, tTenHH, "PI", vbTextCompare) > 0 Or _
-                               InStr(1, tTenHH, "CI", vbTextCompare) > 0 Then
-                                Quota_Vimatt = Quota_Vimatt + val(BaoCao(j, colSL))
-                            ElseIf InStr(1, tTenHH, "SD", vbTextCompare) > 0 Or InStr(1, tTenHH, "TE", vbTextCompare) > 0 Or InStr(1, tTenHH, "TD", vbTextCompare) > 0 Then
-                                Quota_Alias = Quota_Alias + val(BaoCao(j, colSL))
-                            End If
-                        ElseIf prefix >= "60" And prefix <= "67" Then
-                            If InStr(1, tTenHH, "rex", vbTextCompare) = 0 Then
-                                If InStr(1, tTenHH, "See", vbTextCompare) > 0 Or InStr(1, tTenHH, "FLY", vbTextCompare) > 0 Then
-                                    SL_SeeFly = SL_SeeFly + val(BaoCao(j, colSL))
-                                Else
-                                    Quota_Vimatt = Quota_Vimatt + val(BaoCao(j, colSL))
-                                End If
-                            End If
-                        ElseIf prefix = "13" Or prefix = "68" Or prefix = "69" Or prefix = "77" Or prefix = "78" Or prefix = "79" Or prefix = "80" Then
-                            Quota_Vimatt = Quota_Vimatt + val(BaoCao(j, colSL))
-                        ElseIf prefix = "81" Then
-                            If Left(tMaHH, 4) = "8176" Or Left(tMaHH, 4) = "8138" Or Left(tMaHH, 4) = "8171" Then
-                                Quota_Vimatt = Quota_Vimatt + val(BaoCao(j, colSL))
-                            End If
-                        End If
-                    End If
-                End If
-            Next j
-            
-            Quota_Vimatt = Quota_Vimatt + Int(SL_SeeFly / 2)
-            
-            Dim hasError As Boolean: hasError = False
-            Dim errMsg As String: errMsg = ""
-            
-            If maKM = "920206045065" And Quota_Vimatt > KM_Vimatt_Free And KM_Vimatt_Charged > 0 Then
-                hasError = True
-                errMsg = "=> Lçi: §· mua " & Quota_Vimatt & " SP (hoÆc " & SL_SeeFly & " SP nhãm See/Fly), nh­ng chØ ®îc " & KM_Vimatt_Free & " KM miªn phÝ." & vbCrLf & _
-                         "=> BÞ tÝnh tiÒn sai m· VIMATT (Tæng SL bÞ tÝnh tiÒn: " & KM_Vimatt_Charged & ")"
-            End If
-            If maKM = "92020604506512" And Quota_Alias > KM_Alias_Free And KM_Alias_Charged > 0 Then
-                hasError = True
-                errMsg = "=> Lçi: §· mua " & Quota_Alias & " SP, nh­ng chØ ®îc " & KM_Alias_Free & " KM miªn phÝ." & vbCrLf & _
-                         "=> BÞ tÝnh tiÒn sai m· ALIAS (Tæng SL bÞ tÝnh tiÒn: " & KM_Alias_Charged & ")"
-            End If
-            
-            If hasError Then
-                countLoi = countLoi + 1
-                ListBox1.AddItem "Ngµy: " & Format(pDate, "dd/MM/yyyy")
-                ListBox1.AddItem "Kh¸ch hµng: " & pTenKH & " (" & pMaKH & ")"
-                Dim lines() As String, line As Variant
-                lines = Split(errMsg, vbCrLf)
-                For Each line In lines
-                    ListBox1.AddItem line
-                Next line
-                ListBox1.AddItem ""
-            End If
-SkipRow2:
-        End If
-    Next i
-    
-    If countLoi = 0 Then
-        ListBox1.AddItem "Kh«ng ph¸t hiÖn lçi tÝnh tiÒn khuyÕn m¹i."
+'dua data vào listbox
+    If a > 0 Then
+        lst_hoa_don.Clear
+        lst_hoa_don.List = data_kq
     Else
-        ListBox1.AddItem "C¶nh b¸o! §· ph¸t hiÖn " & countLoi & " tr­êng hîp bÞ tÝnh tiÒn khuyÕn m¹i."
+        lst_hoa_don.Clear
     End If
-    
-    ListBox1.AddItem String(50, "=")
 End Sub
+
