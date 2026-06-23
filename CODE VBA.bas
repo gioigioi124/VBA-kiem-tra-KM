@@ -100,8 +100,12 @@ Private Sub UserForm_Initialize()
                                     Quota_Vimatt = Quota_Vimatt + val(BaoCao(j, colSL)) 'tong dem bong khac mua de tinh KM
                                 End If
                             End If
-                        ElseIf prefix = "13" Or prefix = "68" Or prefix = "69" Or prefix = "77" Or prefix = "79" Or prefix = "80" Then
+                        ElseIf prefix = "13" Or prefix = "68" Or prefix = "69" Or prefix = "77" Or prefix = "79" Then
                             Quota_Vimatt = Quota_Vimatt + val(BaoCao(j, colSL)) 'tong tat ca cac loai dem khac mua de tinh KM
+                        ElseIf prefix = "80" Then
+                            If Left(tMaHH, 4) = "8030" Then
+                                Quota_Vimatt = Quota_Vimatt + val(BaoCao(j, colSL))
+                            End If
                         ElseIf prefix = "78" Then
                             If Left(tMaHH, 4) = "7800" Then
                                 Quota_Vimatt = Quota_Vimatt + val(BaoCao(j, colSL))
@@ -143,8 +147,10 @@ Private Sub UserForm_Initialize()
                         End If
                     ElseIf prefix >= "60" And prefix <= "67" Then
                         If InStr(1, tTenHH, "rex", vbTextCompare) = 0 Then isMatch = True
-                    ElseIf prefix = "13" Or prefix = "68" Or prefix = "69" Or prefix = "77" Or prefix = "79" Or prefix = "80" Then
+                    ElseIf prefix = "13" Or prefix = "68" Or prefix = "69" Or prefix = "77" Or prefix = "79" Then
                         isMatch = True
+                    ElseIf prefix = "80" Then
+                        If Left(tMaHH, 4) = "8030" Then isMatch = True
                     ElseIf prefix = "78" Then
                         If Left(tMaHH, 4) = "7800" Then isMatch = True
                     ElseIf prefix = "81" Then
@@ -284,8 +290,12 @@ Private Sub cmd_check_Click()
                                     Quota_Vimatt = Quota_Vimatt + val(BaoCao(j, colSL))
                                 End If
                             End If
-                        ElseIf prefix = "13" Or prefix = "68" Or prefix = "69" Or prefix = "77" Or prefix = "79" Or prefix = "80" Then
+                        ElseIf prefix = "13" Or prefix = "68" Or prefix = "69" Or prefix = "77" Or prefix = "79" Then
                             Quota_Vimatt = Quota_Vimatt + val(BaoCao(j, colSL))
+                        ElseIf prefix = "80" Then
+                            If Left(tMaHH, 4) = "8030" Then
+                                Quota_Vimatt = Quota_Vimatt + val(BaoCao(j, colSL))
+                            End If
                         ElseIf prefix = "78" Then
                             If Left(tMaHH, 4) = "7800" Then
                                 Quota_Vimatt = Quota_Vimatt + val(BaoCao(j, colSL))
@@ -436,12 +446,13 @@ Private Sub cmd_check_selection_Click()
     Dim tMaHH As String, tTenHH As String, prefix As String
     Dim vGia As Double, vSL As Double
     Dim r As Variant
+    Dim isMatch As Boolean
     
     ListBox1.Clear
     ListBox1.ColumnCount = 1
     ListBox1.ColumnWidths = "100 pt"
     ListBox1.AddItem String(50, "=")
-    ListBox1.AddItem "  KI£M TRA TR£N VïNG §¢ CHäN (Gép tæng)"
+    ListBox1.AddItem "  KiÓm tra trªn vïng chän (Gép tæng)"
     ListBox1.AddItem String(50, "=")
     ListBox1.AddItem "Sè dßng ®· chän: " & dict.Count
     ListBox1.AddItem ""
@@ -461,33 +472,49 @@ Private Sub cmd_check_selection_Click()
         
         If vGia > 1000 Then
             prefix = Left(tMaHH, 2)
+            isMatch = False
             If prefix = "91" Then
                 If InStr(1, tTenHH, "ST", vbTextCompare) > 0 Or InStr(1, tTenHH, "CT", vbTextCompare) > 0 Or _
                    InStr(1, tTenHH, "TP", vbTextCompare) > 0 Or InStr(1, tTenHH, "TM", vbTextCompare) > 0 Or _
                    InStr(1, tTenHH, "TMD", vbTextCompare) > 0 Or InStr(1, tTenHH, "PI", vbTextCompare) > 0 Or _
                    InStr(1, tTenHH, "CI", vbTextCompare) > 0 Then
                     Quota_Vimatt = Quota_Vimatt + vSL
+                    isMatch = True
                 ElseIf InStr(1, tTenHH, "SD", vbTextCompare) > 0 Or InStr(1, tTenHH, "TE", vbTextCompare) > 0 Or InStr(1, tTenHH, "TD", vbTextCompare) > 0 Then
                     Quota_Alias = Quota_Alias + vSL
+                    isMatch = True
                 End If
             ElseIf prefix >= "60" And prefix <= "67" Then
                 If InStr(1, tTenHH, "rex", vbTextCompare) = 0 Then
+                    isMatch = True
                     If InStr(1, tTenHH, "See", vbTextCompare) > 0 Or InStr(1, tTenHH, "FLY", vbTextCompare) > 0 Then
                         SL_SeeFly = SL_SeeFly + vSL
                     Else
                         Quota_Vimatt = Quota_Vimatt + vSL
                     End If
                 End If
-            ElseIf prefix = "13" Or prefix = "68" Or prefix = "69" Or prefix = "77" Or prefix = "79" Or prefix = "80" Then
+            ElseIf prefix = "13" Or prefix = "68" Or prefix = "69" Or prefix = "77" Or prefix = "79" Then
                 Quota_Vimatt = Quota_Vimatt + vSL
+                isMatch = True
+            ElseIf prefix = "80" Then
+                If Left(tMaHH, 4) = "8030" Then
+                    Quota_Vimatt = Quota_Vimatt + vSL
+                    isMatch = True
+                End If
             ElseIf prefix = "78" Then
                 If Left(tMaHH, 4) = "7800" Then
                     Quota_Vimatt = Quota_Vimatt + vSL
+                    isMatch = True
                 End If
             ElseIf prefix = "81" Then
                 If Left(tMaHH, 4) = "8175" Or Left(tMaHH, 4) = "8176" Or Left(tMaHH, 4) = "8138" Or Left(tMaHH, 4) = "8171" Then
                     Quota_Vimatt = Quota_Vimatt + vSL
+                    isMatch = True
                 End If
+            End If
+            
+            If isMatch Then
+                ListBox1.AddItem "     + §· mua: " & tMaHH & " - " & tTenHH & " | SL: " & vSL
             End If
         End If
     Next r
@@ -498,22 +525,22 @@ Private Sub cmd_check_selection_Click()
     
     ListBox1.AddItem "=> Tæng quota VIMATT: " & Quota_Vimatt & " (KM ®îc nhËn: " & KM_Vimatt_Free & ")"
     If Quota_Vimatt > KM_Vimatt_Free And KM_Vimatt_Charged > 0 Then
-        ListBox1.AddItem "   !!! Lçi: Cßn thiÕu " & (Quota_Vimatt - KM_Vimatt_Free) & " KM nh­ng l¹i bÞ tÝnh tiÒn " & KM_Vimatt_Charged & " c¸i."
+        ListBox1.AddItem string(30, "#") & "   !!! Lçi: Cßn thiÕu " & (Quota_Vimatt - KM_Vimatt_Free) & " KM nh­ng l¹i bÞ tÝnh tiÒn " & KM_Vimatt_Charged & " c¸i." & string(30, "#")
         hasError = True
     End If
     If Quota_Vimatt < KM_Vimatt_Free Then
-        ListBox1.AddItem "   !!! C¶nh b¸o: TÆng thõa " & (KM_Vimatt_Free - Quota_Vimatt) & " c¸i so víi quota."
+        ListBox1.AddItem string(30, "#") & "   !!! C¶nh b¸o: TÆng thõa " & (KM_Vimatt_Free - Quota_Vimatt) & " c¸i so víi quota." & string(30, "#")
         hasError = True
     End If
     
     ListBox1.AddItem ""
     ListBox1.AddItem "=> Tæng quota ALIAS: " & Quota_Alias & " (KM ®îc nhËn: " & KM_Alias_Free & ")"
     If Quota_Alias > KM_Alias_Free And KM_Alias_Charged > 0 Then
-        ListBox1.AddItem "   !!! Lçi: Cßn thiÕu " & (Quota_Alias - KM_Alias_Free) & " KM nh­ng l¹i bÞ tÝnh tiÒn " & KM_Alias_Charged & " c¸i."
+        ListBox1.AddItem string(30, "#") & "   !!! Lçi: Cßn thiÕu " & (Quota_Alias - KM_Alias_Free) & " KM nh­ng l¹i bÞ tÝnh tiÒn " & KM_Alias_Charged & " c¸i." & string(30, "#")
         hasError = True
     End If
     If Quota_Alias < KM_Alias_Free Then
-        ListBox1.AddItem "   !!! C¶nh b¸o: TÆng thõa " & (KM_Alias_Free - Quota_Alias) & " c¸i so víi quota."
+        ListBox1.AddItem string(30, "#") & "   !!! C¶nh b¸o: TÆng thõa " & (KM_Alias_Free - Quota_Alias) & " c¸i so víi quota." & string(30, "#")
         hasError = True
     End If
     
