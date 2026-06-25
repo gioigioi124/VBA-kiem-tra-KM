@@ -119,11 +119,11 @@ Private Sub UserForm_Initialize()
                 End If
             Next j
             
-            ' Cong them quota tu đệm See va FLY (Mua 2 tang 1)
+            ' Cong them quota tu d?m See va FLY (Mua 2 tang 1)
             Quota_Vimatt = Quota_Vimatt + Int(SL_SeeFly / 2)
             
             ' In ra thong tin
-            ListBox1.AddItem "=> Ngµy: " & Format(pDate, "dd/MM/yyyy") & " | H§: " & pHD & " | KH: " & pTenKH & " (" & pMaKH & ")"
+            ListBox1.AddItem Format(pDate, "dd/MM/yyyy") & "|" & pHD & "|" & pMaKH & "|" & pTenKH
             If KM_Vimatt > 0 Then ListBox1.AddItem "                      KM: " & KM_Vimatt & " ruét gèi VIMATT"
             If KM_Alias > 0 Then ListBox1.AddItem "                      KM: " & KM_Alias & " ruét gèi ALIAS"
             
@@ -327,7 +327,7 @@ Private Sub cmd_check_Click()
             
             If hasError Then
                 countLoi = countLoi + 1
-                ListBox1.AddItem "=> Ngµy: " & Format(pDate, "dd/MM/yyyy") & " | H§: " & pHD & " | KH: " & pTenKH & " (" & pMaKH & ")"
+                ListBox1.AddItem Format(pDate, "dd/MM/yyyy") & "|" & pHD & "|" & pMaKH & "|" & pTenKH
                 Dim lines() As String, line As Variant
                 lines = Split(errMsg, vbCrLf)
                 For Each line In lines
@@ -355,10 +355,10 @@ Private Sub ListBox1_DblClick(ByVal Cancel As MSForms.ReturnBoolean)
     If ListBox1.ListIndex >= 0 Then
         idx = ListBox1.ListIndex
         
-        ' Quet nguoc len tren de tim dong chua "H§:"
+        ' Quet nguoc len tren de tim dong chua thong tin
         Do While idx >= 0
             selText = ListBox1.List(idx)
-            If InStr(1, selText, "H§:") > 0 Then Exit Do
+            If selText Like "##/##/####|*" Then Exit Do
             idx = idx - 1
         Loop
         
@@ -366,13 +366,12 @@ Private Sub ListBox1_DblClick(ByVal Cancel As MSForms.ReturnBoolean)
             Dim pNgay As String, pHD As String, pMaKH As String
             On Error GoTo ErrHandler
             
-            pNgay = Mid(selText, InStr(selText, "Ngµy: ") + 6, 10)
+            Dim arr() As String
+            arr = Split(selText, "|")
             
-            pHD = Mid(selText, InStr(selText, "H§: ") + 4)
-            pHD = Split(pHD, " |")(0)
-            
-            pMaKH = Mid(selText, InStrRev(selText, "(") + 1)
-            pMaKH = Replace(pMaKH, ")", "")
+            pNgay = Trim(arr(0))
+            pHD = Trim(arr(1))
+            pMaKH = Trim(arr(2))
             
             Dim ws As Worksheet
             Set ws = ActiveSheet
@@ -386,7 +385,13 @@ Private Sub ListBox1_DblClick(ByVal Cancel As MSForms.ReturnBoolean)
                    CStr(ws.Range("J" & r).Value) = pMaKH Then
                    
                     ws.Rows(r).Select
-                    frm_chi_tiet_hd.Show
+                    
+                    With frm_chi_tiet_hd
+                        Load frm_chi_tiet_hd
+                        .hienThiCach1
+                        .Show
+                    End With
+                    
                     Exit Sub
                 End If
             Next r
@@ -425,7 +430,7 @@ Private Sub cmd_check_selection_Click()
         Next rw
     Next area
     
-    If dict.Count = 0 Then
+    If dict.count = 0 Then
         MsgBox "Ch­a chän d÷ liÖu hoÆc d÷ liÖu kh«ng hîp lÖ."
         Exit Sub
     End If
@@ -454,10 +459,10 @@ Private Sub cmd_check_selection_Click()
     ListBox1.AddItem String(50, "=")
     ListBox1.AddItem "  KiÓm tra trªn vïng chän (Gép tæng)"
     ListBox1.AddItem String(50, "=")
-    ListBox1.AddItem "Sè dßng ®· chän: " & dict.Count
+    ListBox1.AddItem "Sè dßng ®· chän: " & dict.count
     ListBox1.AddItem ""
     
-    For Each r In dict.keys
+    For Each r In dict.Keys
         tMaHH = CStr(ws.Cells(r, colMaHH).Value)
         tTenHH = CStr(ws.Cells(r, colTenHH).Value)
         vGia = val(CStr(ws.Cells(r, colGia).Value))
@@ -525,22 +530,22 @@ Private Sub cmd_check_selection_Click()
     
     ListBox1.AddItem "=> Tæng quota VIMATT: " & Quota_Vimatt & " (KM ®îc nhËn: " & KM_Vimatt_Free & ")"
     If Quota_Vimatt > KM_Vimatt_Free And KM_Vimatt_Charged > 0 Then
-        ListBox1.AddItem string(30, "#") & "   !!! Lçi: Cßn thiÕu " & (Quota_Vimatt - KM_Vimatt_Free) & " KM nh­ng l¹i bÞ tÝnh tiÒn " & KM_Vimatt_Charged & " c¸i." & string(30, "#")
+        ListBox1.AddItem String(30, "#") & "   !!! Lçi: Cßn thiÕu " & (Quota_Vimatt - KM_Vimatt_Free) & " KM nh­ng l¹i bÞ tÝnh tiÒn " & KM_Vimatt_Charged & " c¸i." & String(30, "#")
         hasError = True
     End If
     If Quota_Vimatt < KM_Vimatt_Free Then
-        ListBox1.AddItem string(30, "#") & "   !!! C¶nh b¸o: TÆng thõa " & (KM_Vimatt_Free - Quota_Vimatt) & " c¸i so víi quota." & string(30, "#")
+        ListBox1.AddItem String(30, "#") & "   !!! C¶nh b¸o: TÆng thõa " & (KM_Vimatt_Free - Quota_Vimatt) & " c¸i so víi quota." & String(30, "#")
         hasError = True
     End If
     
     ListBox1.AddItem ""
     ListBox1.AddItem "=> Tæng quota ALIAS: " & Quota_Alias & " (KM ®îc nhËn: " & KM_Alias_Free & ")"
     If Quota_Alias > KM_Alias_Free And KM_Alias_Charged > 0 Then
-        ListBox1.AddItem string(30, "#") & "   !!! Lçi: Cßn thiÕu " & (Quota_Alias - KM_Alias_Free) & " KM nh­ng l¹i bÞ tÝnh tiÒn " & KM_Alias_Charged & " c¸i." & string(30, "#")
+        ListBox1.AddItem String(30, "#") & "   !!! Lçi: Cßn thiÕu " & (Quota_Alias - KM_Alias_Free) & " KM nh­ng l¹i bÞ tÝnh tiÒn " & KM_Alias_Charged & " c¸i." & String(30, "#")
         hasError = True
     End If
     If Quota_Alias < KM_Alias_Free Then
-        ListBox1.AddItem string(30, "#") & "   !!! C¶nh b¸o: TÆng thõa " & (KM_Alias_Free - Quota_Alias) & " c¸i so víi quota." & string(30, "#")
+        ListBox1.AddItem String(30, "#") & "   !!! C¶nh b¸o: TÆng thõa " & (KM_Alias_Free - Quota_Alias) & " c¸i so víi quota." & String(30, "#")
         hasError = True
     End If
     
@@ -551,3 +556,5 @@ Private Sub cmd_check_selection_Click()
     
     ListBox1.AddItem String(50, "=")
 End Sub
+
+
