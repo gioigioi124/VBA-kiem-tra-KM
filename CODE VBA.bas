@@ -377,19 +377,21 @@ Private Sub ListBox1_DblClick(ByVal Cancel As MSForms.ReturnBoolean)
             Set ws = ActiveSheet
             Dim r As Long
             Dim lastRow As Long
+            Dim data As Variant
             lastRow = ws.Range("A5").End(xlDown).row
+            data = ws.Range("A1:L" & lastRow).Value
             
             For r = 5 To lastRow
-                If Format(ws.Range("A" & r).Value, "dd/MM/yyyy") = pNgay And _
-                   CStr(ws.Range("B" & r).Value) = pHD And _
-                   CStr(ws.Range("J" & r).Value) = pMaKH Then
+                If data(r, 1) = pNgay And _
+                   data(r, 2) = pHD And _
+                   data(r, 10) = pMaKH Then
                    
                     ws.Rows(r).Select
                     
                     With frm_chi_tiet_hd
                         Load frm_chi_tiet_hd
-                        .hienThiCach1
-                        .Show
+                        .hienThiCach2 pNgay, pHD, pMaKH
+                        '.Show
                     End With
                     
                     Exit Sub
@@ -556,5 +558,7 @@ Private Sub cmd_check_selection_Click()
     
     ListBox1.AddItem String(50, "=")
 End Sub
+
+
 
 

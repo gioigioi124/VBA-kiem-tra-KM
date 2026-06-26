@@ -1,5 +1,7 @@
 Option Explicit
 
+Dim bIgnoreActivate As Boolean
+
 Private Sub cmd_thoat_Click()
 Frm_CN.Hide
 End Sub
@@ -18,6 +20,10 @@ Private Sub lst_cn_DblClick(ByVal Cancel As MSForms.ReturnBoolean)
     pNgay = CStr(lst_cn.List(lst_cn.ListIndex, 1))
     pHD = CStr(lst_cn.List(lst_cn.ListIndex, 2))
     pMaKH = CStr(lst_cn.List(0, 1))
+    
+    ' B?t c? này d? báo cho s? ki?n Activate bi?t r?ng form v?a quay l?i t? form chi ti?t
+    ' Không c?n load l?i d? li?u làm gì cho m?t công
+    bIgnoreActivate = True
     
     With frm_chi_tiet_hd
         Load frm_chi_tiet_hd
@@ -75,6 +81,12 @@ Select Case KeyCode
     End Select
 End Sub
 Private Sub UserForm_Activate()
+    ' N?u c? này dang b?t t?c là v?a t?t form chi ti?t, không du?c load l?i
+    If bIgnoreActivate Then
+        bIgnoreActivate = False
+        Exit Sub
+    End If
+    
     txt_tu_ngay = Format(Sheet1.Range("B2").Value, "dd/mm/yyyy")
     txt_den_ngay = Format(Sheet1.Range("B3").Value, "dd/mm/yyyy")
     cmd_cong_no_Click
@@ -177,3 +189,4 @@ Private Sub cmd_cong_no_Click()
     lst_cn.Clear
     lst_cn.List = kq
 End Sub
+
